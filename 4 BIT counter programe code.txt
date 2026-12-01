@@ -1,0 +1,82 @@
+DESIGN CODE:
+
+module up_down_counter (
+    input wire clk,
+    input wire reset,
+    input wire up_down,
+    output reg [3:0] count
+);
+
+always @(posedge clk) begin
+
+    if (reset)
+        count <= 4'b0000;
+
+    else if (up_down)
+        count <= count + 1'b1;
+
+    else
+        count <= count - 1'b1;
+
+end
+
+endmodule
+
+TESTBENCH CODE:
+
+
+
+module tb_up_down_counter;
+
+reg clk;
+reg reset;
+reg up_down;
+wire [3:0] count;
+
+up_down_counter uut (
+    .clk(clk),
+    .reset(reset),
+    .up_down(up_down),
+    .count(count)
+);
+
+// Clock generation
+always #5 clk = ~clk;
+
+initial begin
+
+    $dumpfile("counter.vcd");
+    $dumpvars(0, tb_up_down_counter);
+
+    $monitor("Time=%0t | Reset=%b | Direction=%b | Count=%b | Decimal=%d",
+             $time, reset, up_down, count, count);
+
+    clk = 0;
+    reset = 1;
+    up_down = 1;
+
+    #10 reset = 0;
+
+    // UP counting
+    #100;
+
+    // DOWN counting
+    up_down = 0;
+    #100;
+
+    // DOWN underflow test
+    #70;
+
+    // UP overflow test
+    up_down = 1;
+    #170;
+
+    // Reset test
+    reset = 1;
+    #10;
+
+    $finish;
+
+end
+
+endmodule
